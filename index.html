@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PromptForge - Gerador Profissional de Prompts para Vídeos</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+
+        :root {
+
+            --primary: #6366f1;
+
+            --secondary: #ec4899;
+
+            --accent: #8b5cf6;
+
+            --dark: #0f172a;
+
+            --darker: #020617;
+
+        }
+
+        
+
+        body {
+
+            font-family: 'Inter', sans-serif;
+
+            background: var(--darker);
+
+            color: #e2e8f0;
+
+            overflow-x: hidden;
+
+        }
+
+        
+
+        h1, h2, h3, .brand {
+
+            font-family: 'Space Grotesk', sans-serif;
+
+        }
+
+        
+
+        .gradient-text {
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+
+            -webkit-background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+
+            background-clip: text;
+
+        }
+
+        
+
+        .glass-panel {
+
+            background: rgba(15, 23, 42, 0.7);
+
+            backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(255, 255, 255, 0.1);
+
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+
+        }
+
+        
+
+        .input-field {
+
+            background: rgba(30, 41, 59, 0.8);
+
+            border: 1px solid rgba(99, 102, 241, 0.3);
+
+            transition: all 0.3s ease;
+
+        }
+
+        
+
+        .input-field:focus {
+
+            border-color: var(--primary);
+
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+
+            outline: none;
+
+        }
+
+        
+
+        .platform-card {
+
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+            cursor: pointer;
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+        
+
+        .platform-card::before {
+
+            content: '';
+
+            position: absolute;
+
+            inset: 0;
+
+            background: linear-gradient(135deg, transparent 0%, rgba(99, 102, 241, 0.1) 100%);
+
+            opacity: 0;
+
+            transition: opacity 0.3s;
+
+        }
+
+        
+
+        .platform-card:hover::before {
+
+            opacity: 1;
+
+        }
+
+        
+
+        .platform-card.active {
+
+            border-color: var(--primary);
+
+            background: rgba(99, 102, 241, 0.15);
+
+            transform: scale(1.05);
+
+        }
+
+        
+
+        .platform-card.active::after {
+
+            content: '✓';
+
+            position: absolute;
+
+            top: 8px;
+
+            right: 8px;
+
+            background: var(--primary);
+
+            color: white;
+
+            width: 20px;
+
+            height: 20px;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 12px;
+
+        }
+
+        
+
+        .generate-btn {
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            position: relative;
+
+            overflow: hidden;
+
+            transition: transform 0.2s;
+
+        }
+
+        
+
+        .generate-btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 20px 40px -10px rgba(102, 126, 234, 0.5);
+
+        }
+
+        
+
+        .generate-btn:active {
+
+            transform: translateY(0);
+
+        }
+
+        
+
+        .prompt-output {
+
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.05) 100%);
+
+            border-left: 4px solid var(--primary);
+
+            font-family: 'Space Grotesk', monospace;
+
+            line-height: 1.8;
+
+        }
+
+        
+
+        .tag {
+
+            animation: float 6s ease-in-out infinite;
+
+        }
+
+        
+
+        @keyframes float {
+
+            0%, 100% { transform: translateY(0px); }
+
+            50% { transform: translateY(-10px); }
+
+        }
+
+        
+
+        .bg-mesh {
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            z-index: -1;
+
+            background: 
+
+                radial-gradient(at 40% 20%, hsla(250,100%,60%,0.15) 0px, transparent 50%),
+
+                radial-gradient(at 80% 0%, hsla(300,100%,50%,0.1) 0px, transparent 50%),
+
+                radial-gradient(at 0% 50%, hsla(220,100%,60%,0.1) 0px, transparent 50%),
+
+                radial-gradient(at 80% 50%, hsla(260,100%,50%,0.1) 0px, transparent 50%),
+
+                radial-gradient(at 0% 100%, hsla(280,100%,50%,0.15) 0px, transparent 50%);
+
+            filter: blur(60px);
+
+        }
+
+        
+
+        .copy-btn {
+
+            transition: all 0.3s;
+
+        }
+
+        
+
+        .copy-btn.copied {
+
+            background: #10b981;
+
+            color: white;
+
+        }
+
+        
+
+        .slider-thumb {
+
+            -webkit-appearance: none;
+
+            appearance: none;
+
+            height: 6px;
+
+            background: rgba(99, 102, 241, 0.3);
+
+            border-radius: 3px;
+
+            outline: none;
+
+        }
+
+        
+
+        .slider-thumb::-webkit-slider-thumb {
+
+            -webkit-appearance: none;
+
+            appearance: none;
+
+            width: 20px;
+
+            height: 20px;
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            border-radius: 50%;
+
+            cursor: pointer;
+
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+
+        }
+
+        
+
+        .category-chip {
+
+            transition: all 0.3s;
+
+        }
+
+        
+
+        .category-chip.active {
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            color: white;
+
+            border-color: transparent;
+
+        }
+
+        
+
+        .loading-bar {
+
+            height: 3px;
+
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+
+            background-size: 200% 100%;
+
+            animation: loading 2s ease infinite;
+
+            display: none;
+
+        }
+
+        
+
+        @keyframes loading {
+
+            0% { background-position: 200% 0; }
+
+            100% { background-position: -200% 0; }
+
+        }
+
+        
+
+        .fade-in {
+
+            animation: fadeIn 0.6s ease-out;
+
+        }
+
+        
+
+        @keyframes fadeIn {
+
+            from { opacity: 0; transform: translateY(20px); }
+
+            to { opacity: 1; transform: translateY(0); }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="min-h-screen">
+
+    <div class="bg-mesh"></div>
+
+    
+
+    <!-- Header -->
+
+    <header class="relative z-10 px-6 py-6 border-b border-white/10 glass-panel">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <div class="flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-500/30">
+
+                    P
+
+                </div>
+
+                <div>
+
+                    <h1 class="text-2xl font-bold gradient-text">PromptForge</h1>
+
+                    <p class="text-xs text-gray-400 tracking-wider uppercase">Video Prompt Architect</p>
+
+                </div>
+
+            </div>
+
+            <div class="hidden md:flex gap-6 text-sm text-gray-400">
+
+                <span class="hover:text-white cursor-pointer transition">Templates</span>
+
+                <span class="hover:text-white cursor-pointer transition">Histórico</span>
+
+                <span class="hover:text-white cursor-pointer transition">Exportar</span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="relative z-10 max-w-7xl mx-auto px-6 py-12">
+
+        
+
+        <!-- Hero Section -->
+
+        <div class="text-center mb-16 space-y-4">
+
+            <div class="inline-block px-4 py-1 rounded-full bg-white/5 border border-white/10 text-sm text-indigo-300 mb-4 tag">
+
+                ✨ IA Generativa para Criadores de Conteúdo
+
+            </div>
+
+            <h2 class="text-5xl md:text-6xl font-bold leading-tight">
+
+                Crie <span class="gradient-text">Prompts Profissionais</span><br>
+
+                para Vídeos em Segundos
+
+            </h2>
+
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+
+                Gere descrições técnicas detalhadas para ferramentas de IA como Runway, Pika, Stable Video Diffusion e Sora.
+
+            </p>
+
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+
+            
+
+            <!-- Configuration Panel -->
+
+            <div class="lg:col-span-5 space-y-6">
+
+                
+
+                <!-- Platform Selection -->
+
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+
+                        Plataforma de Destino
+
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-3" id="platformGrid">
+
+                        <div class="platform-card active glass-panel rounded-xl p-4 border border-white/10" data-platform="youtube">
+
+                            <div class="text-2xl mb-2">📺</div>
+
+                            <div class="font-medium text-sm">YouTube</div>
+
+                            <div class="text-xs text-gray-500">Long-form</div>
+
+                        </div>
+
+                        <div class="platform-card glass-panel rounded-xl p-4 border border-white/10" data-platform="tiktok">
+
+                            <div class="text-2xl mb-2">🎵</div>
+
+                            <div class="font-medium text-sm">TikTok</div>
+
+                            <div class="text-xs text-gray-500">Vertical Short</div>
+
+                        </div>
+
+                        <div class="platform-card glass-panel rounded-xl p-4 border border-white/10" data-platform="instagram">
+
+                            <div class="text-2xl mb-2">📸</div>
+
+                            <div class="font-medium text-sm">Instagram Reels</div>
+
+                            <div class="text-xs text-gray-500">Social Media</div>
+
+                        </div>
+
+                        <div class="platform-card glass-panel rounded-xl p-4 border border-white/10" data-platform="cinematic">
+
+                            <div class="text-2xl mb-2">🎬</div>
+
+                            <div class="font-medium text-sm">Cinema/Ads</div>
+
+                            <div class="text-xs text-gray-500">High Production</div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Content Type -->
+
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+
+                        <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+
+                        Tipo de Conteúdo
+
+                    </h3>
+
+                    <div class="flex flex-wrap gap-2" id="categoryChips">
+
+                        <button class="category-chip active px-4 py-2 rounded-full border border-white/20 text-sm hover:border-indigo-400" data-category="educational">Educativo</button>
+
+                        <button class="category-chip px-4 py-2 rounded-full border border-white/20 text-sm hover:border-indigo-400" data-category="vlog">Vlog</button>
+
+                        <button class="category-chip px-4 py-2 rounded-full border border-white/20 text-sm hover:border-indigo-400" data-category="review">Review</button>
+
+                        <button class="category-chip px-4 py-2 rounded-full border border-white/20 text-sm hover:border-indigo-400" data-category="storytelling">Storytelling</button>
+
+                        <button class="category-chip px-4 py-2 rounded-full border border-white/20 text-sm hover:border-indigo-400" data-category="promotional">Promocional</button>
+
+                        <button class="category-chip px-4 py-2 rounded-full border border-white/20 text-sm hover:border-indigo-400" data-category="cinematic">Cinematic</button>
+
+                    </div>
+
+                </div>
+
+                <!-- Details Form -->
+
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+
+                        Detalhes do Vídeo
+
+                    </h3>
+
+                    
+
+                    <div class="space-y-3">
+
+                        <div>
+
+                            <label class="block text-sm text-gray-400 mb-1">Tema/Assunto Principal</label>
+
+                            <input type="text" id="topicInput" placeholder="Ex: Fotografia noturna urbana, Review de smartphone..." 
+
+                                class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+
+                        </div>
+
+                        
+
+                        <div>
+
+                            <label class="block text-sm text-gray-400 mb-1">Tom de Voz/Estilo</label>
+
+                            <select id="toneSelect" class="input-field w-full px-4 py-3 rounded-xl text-white bg-transparent">
+
+                                <option value="professional">Profissional & Corporativo</option>
+
+                                <option value="casual">Casual & Descontraído</option>
+
+                                <option value="dramatic">Dramático & Cinematográfico</option>
+
+                                <option value="energetic">Energético & Dinâmico</option>
+
+                                <option value="calm">Calmo & Meditativo</option>
+
+                            </select>
+
+                        </div>
+
+                        <div>
+
+                            <label class="block text-sm text-gray-400 mb-1">Duração Aproximada: <span id="durationValue" class="text-indigo-400 font-bold">60s</span></label>
+
+                            <input type="range" id="durationSlider" min="15" max="300" value="60" step="15" 
+
+                                class="slider-thumb w-full mt-2">
+
+                        </div>
+
+                        <div>
+
+                            <label class="block text-sm text-gray-400 mb-1">Elementos Visuais Específicos (opcional)</label>
+
+                            <textarea id="visualInput" rows="3" placeholder="Ex: Drone shots, transições suaves, texto em motion graphics..." 
+
+                                class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-gray-500 resize-none"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button onclick="generatePrompt()" class="generate-btn w-full py-4 rounded-xl font-bold text-lg text-white shadow-xl flex items-center justify-center gap-2 group">
+
+                    <svg class="w-6 h-6 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+
+                    Gerar Prompt Profissional
+
+                </button>
+
+                <div class="loading-bar rounded-full" id="loadingBar"></div>
+
+            </div>
+
+            <!-- Output Panel -->
+
+            <div class="lg:col-span-7 space-y-6">
+
+                
+
+                <!-- Result Display -->
+
+                <div class="glass-panel rounded-2xl p-8 min-h-[500px] relative overflow-hidden" id="resultPanel">
+
+                    <div class="absolute top-0 right-0 p-6 opacity-10">
+
+                        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+
+                    </div>
+
+                    
+
+                    <div class="flex justify-between items-start mb-6 relative z-10">
+
+                        <div>
+
+                            <h3 class="text-xl font-bold text-white mb-1">Prompt Gerado</h3>
+
+                            <p class="text-sm text-gray-400">Pronto para usar em ferramentas de IA</p>
+
+                        </div>
+
+                        <div class="flex gap-2">
+
+                            <button onclick="copyPrompt()" class="copy-btn px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium flex items-center gap-2 transition" id="copyBtn">
+
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+
+                                <span>Copiar</span>
+
+                            </button>
+
+                            <button onclick="savePrompt()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium flex items-center gap-2 transition">
+
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+
+                                Salvar
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div id="promptOutput" class="prompt-output rounded-xl p-6 text-gray-300 text-sm leading-relaxed whitespace-pre-wrap min-h-[300px]">
+
+Selecione as configurações à esquerda e clique em "Gerar Prompt Profissional" para criar um prompt técnico detalhado para seu vídeo.
+
+O sistema irá gerar:
+
+• Descrição técnica da cena
+
+• Direção de arte e cinematografia  
+
+• Instruções de motion e ritmo
+
+• Especificações de áudio/som
+
+• Parâmetros técnicos recomendados
+
+                    </div>
+
+                    <!-- Metadata Tags -->
+
+                    <div id="metadataTags" class="flex flex-wrap gap-2 mt-6 pt-6 border-t border-white/10 opacity-50">
+
+                        <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-500 border border-white/10">Aguardando geração...</span>
+
+                    </div>
+
+                </div>
+
+                <!-- Tips Panel -->
+
+                <div class="grid md:grid-cols-2 gap-4">
+
+                    <div class="glass-panel rounded-xl p-5 border-l-4 border-indigo-500">
+
+                        <h4 class="font-semibold text-indigo-300 mb-2">💡 Dica de Prompt</h4>
+
+                        <p class="text-sm text-gray-400">Sempre especifique a iluminação desejada. Termos como "golden hour", "neon noir" ou "softbox lighting" ajudam a IA a entender a atmosfera.</p>
+
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-5 border-l-4 border-pink-500">
+
+                        <h4 class="font-semibold text-pink-300 mb-2">🎬 Formato Técnico</h4>
+
+                        <p class="text-sm text-gray-400">Inclua aspect ratio na descrição: 9:16 para TikTok/Reels, 16:9 para YouTube, ou 2.39:1 para look cinematográfico.</p>
+
+                    </div>
+
+                </div>
+
+                <!-- History -->
+
+                <div class="glass-panel rounded-2xl p-6">
+
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+
+                        Histórico Recente
+
+                    </h3>
+
+                    <div id="historyList" class="space-y-2 max-h-40 overflow-y-auto">
+
+                        <div class="text-sm text-gray-500 italic">Nenhum prompt gerado ainda...</div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        // State Management
+
+        let currentPlatform = 'youtube';
+
+        let currentCategory = 'educational';
+
+        let promptHistory = [];
+
+        // Platform Selection
+
+        document.querySelectorAll('.platform-card').forEach(card => {
+
+            card.addEventListener('click', () => {
+
+                document.querySelectorAll('.platform-card').forEach(c => c.classList.remove('active'));
+
+                card.classList.add('active');
+
+                currentPlatform = card.dataset.platform;
+
+                
+
+                // Animation feedback
+
+                gsap.from(card, {scale: 0.95, duration: 0.2, ease: "back.out(1.7)"});
+
+            });
+
+        });
+
+        // Category Selection
+
+        document.querySelectorAll('.category-chip').forEach(chip => {
+
+            chip.addEventListener('click', () => {
+
+                document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+
+                chip.classList.add('active');
+
+                currentCategory = chip.dataset.category;
+
+            });
+
+        });
+
+        // Duration Slider
+
+        const durationSlider = document.getElementById('durationSlider');
+
+        const durationValue = document.getElementById('durationValue');
+
+        durationSlider.addEventListener('input', (e) => {
+
+            durationValue.textContent = e.target.value + 's';
+
+        });
+
+        // Prompt Generation Logic
+
+        function generatePrompt() {
+
+            const topic = document.getElementById('topicInput').value || 'Tema Genérico';
+
+            const tone = document.getElementById('toneSelect').value;
+
+            const duration = document.getElementById('durationSlider').value;
+
+            const visualElements = document.getElementById('visualInput').value || '';
+
+            
+
+            // Show loading
+
+            const loadingBar = document.getElementById('loadingBar');
+
+            loadingBar.style.display = 'block';
+
+            
+
+            setTimeout(() => {
+
+                const prompt = constructPrompt(topic, tone, duration, visualElements);
+
+                displayPrompt(prompt, topic);
+
+                loadingBar.style.display = 'none';
+
+                
+
+                // Add to history
+
+                addToHistory(topic, prompt);
+
+            }, 800);
+
+        }
+
+        function constructPrompt(topic, tone, duration, visuals) {
+
+            const platforms = {
+
+                youtube: '16:9 widescreen, optimized for retention and watch time',
+
+                tiktok: '9:16 vertical, fast-paced, hook nos primeiros 3 segundos',
+
+                instagram: '9:16 vertical, estética visual prioritária, trending audio',
+
+                cinematic: '2.39:1 anamorphic, film grain, high production value'
+
+            };
+
+            const tones = {
+
+                professional: 'tom corporativo confiável, linguagem técnica precisa, pacing moderado',
+
+                casual: 'approach amigável e acessível, humor leve, linguagem conversacional',
+
+                dramatic: 'atmosfera intensa, music score épico, low-key lighting, slow motion estratégico',
+
+                energetic: 'pacing rápido, cuts dinâmicos, música upbeat, high saturation',
+
+                calm: 'pacing lento e meditativo, ASMR elements, paleta de cores terrosas, breathing room entre cuts'
+
+            };
+
+            const categories = {
+
+                educational: `ESTRUTURA EDUCATIVA:
+
+- Hook: Problema ou curiosidade imediata
+
+- Conceito: Explicação visual clara com gráficos/infográficos animados
+
+- Demonstração: Aplicação prática em tempo real
+
+- Recap: Key takeaways com texto em tela
+
+- CTA: Subscribe + próximo vídeo`,
+
+                vlog: `ESTRUTURA DE VLOG:
+
+- Intro pessoal com B-roll de ambiente
+
+- Narrativa em primeira pessoa, handheld camera feel
+
+- Montagem dinâmica de atividades do dia
+
+- Momentos autênticos não planejados
+
+- Outro com call-to-action pessoal`,
+
+                review: `ESTRUTURA DE REVIEW:
+
+- Unboxing/Primeiras impressões visuais
+
+- Especificações técnicas em overlay gráfico
+
+- Testes práticos em cenários reais
+
+- Comparação side-by-side (se aplicável)
+
+- Veredicto final com score/rating visual`,
+
+                storytelling: `ESTRUTURA NARRATIVA:
+
+- Setup: Estabelecer personagem/cenário com depth of field rasa
+
+- Conflito: Tensão crescente através de close-ups intensos
+
+- Clímax: Momento visual de impacto máximo
+
+- Resolução: Satisfação visual, wide shot de conclusão
+
+- Moral/Reflexão final com fade out suave`,
+
+                promotional: `ESTRUTURA PROMOCIONAL:
+
+- Problem/Solution agitator inicial
+
+- Benefits em motion typography
+
+- Social proof com UGC (user generated content) inserts
+
+- Offer presentation com urgency visuals (countdowns)
+
+- Strong CTA com link/QR code em tela`,
+
+                cinematic: `APROACH CINEMATOGRÁFICO:
+
+- Establishing shot épico (drone ou wide)
+
+- Sequência em montagem com match cuts
+
+- Lighting dramático (chiaroscuro ou golden hour)
+
+- Camera movement fluido (gimbal/dolly)
+
+- Color grading distintivo (teal/orange ou film emulation)`
+
+            };
+
+            const technicalSpecs = `
+
+ESPECIFICAÇÕES TÉCNICAS:
+
+- Duração: ${duration} segundos
+
+- Aspect Ratio: ${platforms[currentPlatform]}
+
+- Frame Rate: 24fps (cinematic) ou 60fps (smooth)
+
+- Resolução: 4K minimum
+
+- Color Space: Rec.709 ou DCI-P3 para cinema
+
+- Audio: Stereo 48kHz, noise reduction aplicado
+
+- Formato de Exportação: H.264 ou ProRes 422`;
+
+            const visualDirection = visuals ? `
+
+DIREÇÃO VISUAL ADICIONAL:
+
+${visuals}` : '';
+
+            return `PROMPT TÉCNICO PARA GERAÇÃO DE VÍDEO
+
+ASSUNTO: ${topic}
+
+${categories[currentCategory]}
+
+TOM E ATMOSFERA:
+
+${tones[tone]}
+
+PLATAFORMA E FORMATO:
+
+${platforms[currentPlatform]}
+
+${technicalSpecs}
+
+${visualDirection}
+
+INSTRUÇÕES PARA IA:
+
+Gerar vídeo coerente mantendo consistência visual throughout. Evitar morphing estranho entre cenas. Manter sujeito principal consistente em aparência. Transições devem ser smooth cuts ou match dissolves.`;
+
+        }
+
+        function displayPrompt(prompt, topic) {
+
+            const output = document.getElementById('promptOutput');
+
+            const tags = document.getElementById('metadataTags');
+
+            
+
+            // Typing effect
+
+            output.textContent = '';
+
+            let i = 0;
+
+            const typeInterval = setInterval(() => {
+
+                if (i < prompt.length) {
+
+                    output.textContent += prompt.charAt(i);
+
+                    i++;
+
+                } else {
+
+                    clearInterval(typeInterval);
+
+                }
+
+            }, 5);
+
+            // Update tags
+
+            tags.innerHTML = `
+
+                <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-xs text-indigo-300 border border-indigo-500/30">${currentPlatform.toUpperCase()}</span>
+
+                <span class="px-3 py-1 rounded-full bg-pink-500/20 text-xs text-pink-300 border border-pink-500/30">${currentCategory.toUpperCase()}</span>
+
+                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-xs text-purple-300 border border-purple-500/30">${document.getElementById('toneSelect').value}</span>
+
+                <span class="px-3 py-1 rounded-full bg-white/10 text-xs text-gray-300 border border-white/20">${document.getElementById('durationSlider').value}s</span>
+
+            `;
+
+            tags.classList.remove('opacity-50');
+
+            tags.classList.add('fade-in');
+
+            // Animation
+
+            gsap.from(output, {opacity: 0, y: 20, duration: 0.6, ease: "power2.out"});
+
+        }
+
+        function copyPrompt() {
+
+            const prompt = document.getElementById('promptOutput').textContent;
+
+            navigator.clipboard.writeText(prompt).then(() => {
+
+                const btn = document.getElementById('copyBtn');
+
+                btn.classList.add('copied');
+
+                btn.innerHTML = `
+
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+
+                    <span>Copiado!</span>
+
+                `;
+
+                setTimeout(() => {
+
+                    btn.classList.remove('copied');
+
+                    btn.innerHTML = `
+
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+
+                        <span>Copiar</span>
+
+                    `;
+
+                }, 2000);
+
+            });
+
+        }
+
+        function savePrompt() {
+
+            // Simulation of save functionality
+
+            const btn = event.currentTarget;
+
+            const originalHTML = btn.innerHTML;
+
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Salvando...`;
+
+            
+
+            setTimeout(() => {
+
+                btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Salvo!`;
+
+                setTimeout(() => {
+
+                    btn.innerHTML = originalHTML;
+
+                }, 1500);
+
+            }, 800);
+
+        }
+
+        function addToHistory(topic, prompt) {
+
+            const historyList = document.getElementById('historyList');
+
+            const timestamp = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+            
+
+            const historyItem = document.createElement('div');
+
+            historyItem.className = 'flex justify-between items-center p-3 rounded-lg bg-white/5 hover:bg-white/10 transition cursor-pointer group fade-in';
+
+            historyItem.innerHTML = `
+
+                <div class="flex-1 min-w-0 mr-4">
+
+                    <div class="text-sm font-medium text-white truncate">${topic}</div>
+
+                    <div class="text-xs text-gray-500">${currentPlatform} • ${currentCategory} • ${timestamp}</div>
+
+                </div>
+
+                <button onclick="loadFromHistory('${prompt.replace(/'/g, "\\'")}')" class="opacity-0 group-hover:opacity-100 transition text-indigo-400 hover:text-indigo-300">
+
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+
+                </button>
+
+            `;
+
+            
+
+            if (historyList.children[0]?.textContent.includes('Nenhum')) {
+
+                historyList.innerHTML = '';
+
+            }
+
+            
+
+            historyList.insertBefore(historyItem, historyList.firstChild);
+
+            promptHistory.unshift({topic, prompt, platform: currentPlatform, category: currentCategory});
+
+        }
+
+        function loadFromHistory(promptText) {
+
+            document.getElementById('promptOutput').textContent = promptText;
+
+            document.getElementById('metadataTags').classList.remove('opacity-50');
+
+            gsap.from(document.getElementById('promptOutput'), {opacity: 0, x: -20, duration: 0.4});
+
+        }
+
+        // Initialize with animation
+
+        gsap.from("header", {y: -50, opacity: 0, duration: 1, ease: "power3.out"});
+
+        gsap.from(".glass-panel", {
+
+            y: 50, 
+
+            opacity: 0, 
+
+            duration: 0.8, 
+
+            stagger: 0.1, 
+
+            ease: "power3.out",
+
+            delay: 0.3
+
+        });
+
+    </script>
+
+</body>
+
+</html>
+
